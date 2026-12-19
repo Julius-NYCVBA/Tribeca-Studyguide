@@ -177,7 +177,11 @@ const R6=[1,2,3,4,5,6];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const dateOf=n=>{const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const FINAL=CFG.final||'';
+const dateOf=n=>{if(n===10&&FINAL){const [y,m,d]=FINAL.split('-').map(Number);return new Date(y,m-1,d)}const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const today0=()=>{const n=new Date();n.setHours(0,0,0,0);return n};
+const isOpenDate=n=>today0()>=dateOf(n);
+const isToday=d=>+d===+today0();
 const fmt=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const todayN=()=>{const [y,m,d]=START.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)+1};
 const need=(n,f)=>Math.ceil(n*f-1e-9);
@@ -402,7 +406,7 @@ const passed=(kind,n)=>!!(rec(kind,n)&&rec(kind,n).pass);
 function dayState(n){
  if(passed('day',n))return 'done';
  if(PREVIEW||isTester())return 'open';
- if(todayN()<n)return 'date';
+ if(!isOpenDate(n))return 'date';
  if(n>1&&!passed('day',n-1))return 'prev';
  return 'open';
 }
@@ -469,12 +473,13 @@ function home(){
   if(st==='gate')return 'After Day 3';
   if(s.tries&&triesLeft(kind,n)<=0)return 'No tries left';
   if(r&&r.att)return `Best ${r.best}/${r.total} · try again`;
-  return kind==='day'&&n===tn?'Today':'Open';};
+  return kind==='day'&&isToday(dateOf(n))?'Today':'Open';};
  const row=(kind,n)=>{const st=kind==='day'?dayState(n):xState(n),s=spec(kind,n),lock=st==='date'||st==='prev'||st==='gate';
   const cls=st==='done'?'done':lock?'':'open';
   return `<li><button type="button" class="${cls}" data-go="${kind}/${n}" ${lock?'disabled':''}><span class="n">${st==='done'?'✓':kind==='day'?n:'X'+n}</span><span><span class="t">${esc(s.t)}</span><br><span class="d">${kind==='day'?fmt(dateOf(n)):'Extra role'}</span></span><span class="s">${stTxt(kind,n,st)}</span></button></li>`};
  const doneDays=[...Array(10)].filter((_,i)=>passed('day',i+1)).length;
- const status=tn<1?`Starts ${fmt(dateOf(1))}. Final test ${fmt(dateOf(10))}.`:tn>10?`The study road ended ${fmt(dateOf(10))}.`:`Day ${tn} of 10. Final test ${fmt(dateOf(10))}.`;
+ const t0=today0(),fin=dateOf(10);
+ const status=t0<dateOf(1)?`Starts ${fmt(dateOf(1))}. Final test ${fmt(fin)}.`:t0>fin?`The final test opened ${fmt(fin)}.`:isToday(fin)?`Final test today, ${fmt(fin)}.`:t0>dateOf(9)?`Days 1 to 9 are open. Final test ${fmt(fin)}.`:`Day ${tn} of 10. Final test ${fmt(fin)}.`;
  const roleOpts=['S','MB','OH'].filter(x=>x!==own).map(x=>`<option value="${x}" ${S.extra===x?'selected':''}>${T.ROLE[x]}</option>`).join('');
  M.innerHTML=`${isTester()?`<div class="card" style="margin-bottom:14px"><h2>Test player</h2><p class="mut sm">Every day and every extra step is open. Your results go to the coach page like a real player's, marked as a test. Resetting clears this device only; results already sent stay on the coach page.</p><div class="row"><button class="btn" id="treset" type="button">Reset Test progress</button></div></div>`:''}${DISC}
  <div class="hello"><div><h1>Hi ${esc(ME.player)}</h1><p class="mut" style="margin:0">${status} ${doneDays} of 10 days done.</p></div>
@@ -584,7 +589,7 @@ function quiz(kind,n){
   const left=triesLeft(kind,n);
   M.innerHTML=`<div style="max-width:620px;margin:20px auto 0" class="card stack"><p class="mut" style="margin:0">${esc(title)}</p>
    <div class="score">${score} / ${total}</div>
-   <p><b class="${ok?'okt':'not'}" style="color:var(${ok?'--ok':'--bad'})">${ok?'Passed.':'Not passed yet.'}</b> ${ok?(kind==='day'&&n<10?`Day ${n+1} opens ${todayN()>=n+1||PREVIEW?'now':fmt(dateOf(n+1))}.`:'Nice work.'):`You need ${goal}. ${left>0?(isFinite(left)?`${left} ${left===1?'try':'tries'} left. `:'')+'Read the guide again and retry.':'No tries left. Talk to your coach.'}`}</p>
+   <p><b class="${ok?'okt':'not'}" style="color:var(${ok?'--ok':'--bad'})">${ok?'Passed.':'Not passed yet.'}</b> ${ok?(kind==='day'&&n<10?`${n+1===10?'The final test':'Day '+(n+1)} opens ${isOpenDate(n+1)||PREVIEW||isTester()?'now':fmt(dateOf(n+1))}.`:'Nice work.'):`You need ${goal}. ${left>0?(isFinite(left)?`${left} ${left===1?'try':'tries'} left. `:'')+'Read the guide again and retry.':'No tries left. Talk to your coach.'}`}</p>
    <div class="row">${!ok&&left>0?'<button class="btn pri" id="again" type="button">Try again</button>':''}<button class="btn${ok?' pri':''}" type="button" data-go="home">Back to the road</button></div></div>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const a=$('#again');if(a)a.onclick=()=>quiz(kind,n);

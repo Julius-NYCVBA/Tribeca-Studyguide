@@ -87,7 +87,11 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const START=CFG.start||'2026-12-19';
 const ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
-const dateOf=n=>{const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const FINAL=CFG.final||'';
+const dateOf=n=>{if(n===10&&FINAL){const [y,m,d]=FINAL.split('-').map(Number);return new Date(y,m-1,d)}const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const today0=()=>{const n=new Date();n.setHours(0,0,0,0);return n};
+const isOpenDate=n=>today0()>=dateOf(n);
+const isToday=d=>+d===+today0();
 const todayN=()=>{const [y,m,d]=START.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)+1};
 const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const sameDay=(a,b)=>a.toDateString()===b.toDateString();
@@ -119,7 +123,7 @@ function summarize(rows){
  const tn=todayN();
  for(const k in P){const p=P[k];
   p.done=Object.keys(p.days).filter(n=>p.days[n].pass).length;
-  const dueN=Math.max(0,Math.min(tn-1,10));let behind=0;for(let n=1;n<=dueN;n++)if(!(p.days[n]&&p.days[n].pass))behind++;
+  let behind=0;for(let n=1;n<=10;n++)if(dateOf(n)<today0()&&!(p.days[n]&&p.days[n].pass))behind++;
   p.behind=behind;
   p.status=p.days[10]&&p.days[10].pass?['Done','ok']:!p.last?(tn>=1?['Not started','bad']:['Not opened yet','']):behind?[`Behind ${behind} ${behind===1?'day':'days'}`,'bad']:['On track','go'];
  }
@@ -139,9 +143,10 @@ function render(){
  if(ERR&&ROWS===null){M.innerHTML=`<h1>Coach page</h1><p class="err">${esc(ERR)}</p><div class="row"><button class="btn" id="rt" type="button">Try again</button><button class="btn" id="cc" type="button">Change code</button></div>`;$('#rt').onclick=load;$('#cc').onclick=()=>{CODE='';ERR='';render()};return}
  if(ROWS.length===0&&CODE){/* a wrong code also returns nothing */}
  const P=summarize(ROWS),tn=todayN(),all=Object.values(P),list=all.filter(p=>!p.test);
- const dayTxt=tn<1?`Day 1 starts ${fmtD(dateOf(1))}`:tn>10?`The road ended ${fmtD(dateOf(10))}`:`Today is Day ${tn} of 10 · ${fmtD(new Date())}`;
+ const t0=today0(),fin=dateOf(10);
+ const dayTxt=t0<dateOf(1)?`Day 1 starts ${fmtD(dateOf(1))}`:t0>fin?`The final test opened ${fmtD(fin)}`:isToday(fin)?`Final test day · ${fmtD(fin)}`:t0>dateOf(9)?`Days 1 to 9 are all open · ${fmtD(t0)}`:`Today is Day ${tn} of 10 · ${fmtD(t0)}`;
  const cnt=f=>list.filter(f).length;
- M.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Holiday study road</h1><p class="mut" style="margin:0">${dayTxt}. Final test ${fmtD(dateOf(10))}.</p></div>
+ M.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Holiday study road</h1><p class="mut" style="margin:0">${dayTxt}.${isToday(dateOf(10))?'':` Final test ${fmtD(dateOf(10))}.`}</p></div>
   <div class="row"><button class="btn" id="rf" type="button">Refresh</button><button class="btn" id="cc" type="button">Change code</button></div></div>
   <div class="stats">
    <div class="stat"><b>${cnt(p=>p.status[0]==='On track'||p.status[0]==='Done')}</b><span>on track or done</span></div>
@@ -163,7 +168,7 @@ function teamHTML(k,ps,tn){
  return `<section class="card team"><h2>Tribeca ${t.name}</h2>
  <div class="grid head"><span>Player</span><span>Days 1 to 10</span><span>Final</span><span>Extra role</span><span>Last seen</span><span>Status</span></div>
  ${ps.map(p=>{const key=p.team+'|'+p.player,role=t.role[p.player];
-  const dots=[...Array(10)].map((_,i)=>{const n=i+1,d=p.days[n];let c='dot';if(d&&d.pass)c+=' p';else if(d)c+=' f';else if(n<tn)c+=' late';else if(n>tn)c+=' fut';return `<i class="${c}" title="Day ${n}${d?`: best ${d.best}/${d.total}, ${d.att} ${d.att===1?'try':'tries'}`:''}">${d&&d.pass?'✓':n}</i>`}).join('');
+  const dots=[...Array(10)].map((_,i)=>{const n=i+1,d=p.days[n];let c='dot';if(d&&d.pass)c+=' p';else if(d)c+=' f';else if(dateOf(n)<today0())c+=' late';else if(dateOf(n)>today0())c+=' fut';return `<i class="${c}" title="Day ${n}${d?`: best ${d.best}/${d.total}, ${d.att} ${d.att===1?'try':'tries'}`:''}">${d&&d.pass?'✓':n}</i>`}).join('');
   const f=p.days[10],xdone=[1,2,3,4,5].filter(n=>p.xs[n]&&p.xs[n].pass).length;
   return `<div class="pl"><div class="grid" data-k="${esc(key)}" role="button" tabindex="0" aria-expanded="${OPEN.has(key)}">
    <span class="nm"><b>${esc(p.player)}</b><small>${t.num[p.player]?'#'+t.num[p.player]+' ':''}${role?T.ROLE[role]:''}${p.test?' · test player, not counted':(t.bench||[]).includes(p.player)?' · not in packet lineup':''}</small></span>
