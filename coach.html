@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tribeca Studyguide · Coach</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;
+--canvas:light-dark(#f5f5f7,#000);--surface:light-dark(#fff,#1c1c1e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--fill2:light-dark(rgba(118,118,128,.2),rgba(118,118,128,.34));
+--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--sep:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.55));
+--accent:light-dark(#0071e3,#0a84ff);--ok:light-dark(#1f7a35,#30d158);--bad:light-dark(#c4001a,#ff453a);--warn:light-dark(#a05a00,#ffb340);
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+--round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.45 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--canvas) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.hin{max-width:1180px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:14px}
+.brand{font:600 17px var(--display);margin-right:auto}
+.hin a{color:var(--accent);text-decoration:none;font-size:15px}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+h1{font:700 34px/1.12 var(--display);letter-spacing:-.025em;margin:6px 0 4px}
+h2{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+.mut{color:var(--mut)}
+.card{background:var(--surface);border-radius:20px;padding:22px}
+.btn{border:0;border-radius:980px;min-height:44px;padding:10px 20px;font-weight:600;background:var(--fill)}
+.btn:hover{background:var(--fill2)}
+.btn.pri{background:var(--accent);color:#fff}
+input.code{border:0;background:var(--fill);border-radius:12px;min-height:44px;padding:10px 14px;width:min(320px,100%)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 22px}
+.stat b{display:block;font:700 30px/1.1 var(--round)}
+.stat span{font-size:14px;color:var(--mut)}
+.team{margin-top:16px}
+.team h2{margin-bottom:6px}
+.grid{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(250px,2fr) 110px minmax(120px,1fr) 120px 120px;align-items:center;column-gap:16px}
+.head{font-size:13px;color:var(--mut);padding:10px 0 6px;font-weight:500}
+.pl{border-top:1px solid var(--sep)}
+.pl>button{all:unset;display:contents;cursor:pointer}
+.pl .grid{padding:12px 0;cursor:pointer}
+.pl .grid:hover{background:linear-gradient(var(--fill),var(--fill))}
+.nm b{font-weight:600}.nm small{display:block;color:var(--mut);font-size:13px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 10px var(--round);background:var(--fill);color:var(--mut)}
+.dot.p{background:var(--ok);color:#fff}
+.dot.f{background:transparent;box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.dot.late{box-shadow:inset 0 0 0 2px var(--warn);background:transparent;color:var(--warn)}
+.dot.fut{opacity:.45}
+.chip{display:inline-block;border-radius:980px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--fill);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.chip.go{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.det{padding:4px 0 16px}
+.det table{border-collapse:collapse;font-size:14px;width:100%;max-width:720px}
+.det td,.det th{text-align:left;padding:5px 12px 5px 0;border-bottom:1px solid var(--sep);font-weight:400}
+.det th{color:var(--mut);font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend .dot{width:14px;height:14px}
+.err{color:var(--bad)}
+@media(max-width:860px){
+ .head{display:none}
+ .grid{grid-template-columns:1fr auto;row-gap:8px}
+ .grid .dots{grid-column:1/-1}
+ .grid .c-fin::before{content:"Final: ";color:var(--mut)}
+ .grid .c-x::before{content:"Extra: ";color:var(--mut)}
+ .grid .c-seen::before{content:"Seen: ";color:var(--mut)}
+ .grid>*{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="hin"><span class="brand">Tribeca Studyguide · Coach</span><a href="index.html?preview">Preview as a player</a></div></header>
+<main id="main"></main>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+const T=window.TRB,CFG=window.TRB_CONFIG||{};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const START=CFG.start||'2026-12-19';
+const ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const dateOf=n=>{const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const todayN=()=>{const [y,m,d]=START.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)+1};
+const fmtD=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const seen=t=>{if(!t)return '–';const d=new Date(t),n=new Date();if(sameDay(d,n))return 'Today '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});const y=new Date();y.setDate(y.getDate()-1);if(sameDay(d,y))return 'Yesterday';return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+let CODE=(()=>{try{return localStorage.getItem('trb1-coach')||''}catch(e){return ''}})();
+let ROWS=null,ERR='',OPEN=new Set(),timer=null;
+const M=$('#main');
+
+function hdr(){const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.supabaseKey))h.Authorization='Bearer '+CFG.supabaseKey;return h}
+async function load(){
+ ERR='';
+ try{const r=await fetch(String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/rpc/tribeca_board',{method:'POST',headers:hdr(),body:JSON.stringify({p_code:CODE})});
+  if(!r.ok){ERR=`The database answered ${r.status}. Check that tribeca.sql ran in Supabase.`;ROWS=null}else ROWS=await r.json();
+ }catch(e){ERR='Could not reach the database. Check your connection.';ROWS=null}
+ render();
+}
+
+function summarize(rows){
+ const P={};
+ for(const k of ['T1','T2'])for(const p of T.roster(T.TEAMS[k]))P[k+'|'+p]={team:k,player:p,last:null,extra:T.extraFor(k,p),days:{},xs:{},dev:new Set(),changed:false};
+ for(const r of rows||[]){
+  const key=r.team+'|'+r.player;if(!P[key])P[key]={team:r.team,player:r.player,last:null,extra:r.extra,days:{},xs:{},dev:new Set(),changed:false,unknown:true};
+  const p=P[key];p.last=r.created_at;if(r.extra){if(r.extra!==p.extra&&r.kind==='role')p.changed=true;p.extra=r.extra}if(r.device)p.dev.add(r.device);
+  const bag=(r.kind==='day'||r.kind==='final')?p.days:(r.kind==='extra'||r.kind==='xfinal')?p.xs:null;
+  if(!bag)continue;
+  const s=r.step,e=bag[s]||(bag[s]={best:0,total:r.total,att:0,pass:false,at:null});
+  e.att++;if(r.score>=e.best){e.best=r.score;e.total=r.total}if(r.passed&&!e.pass){e.pass=true;e.at=r.created_at}
+ }
+ const tn=todayN();
+ for(const k in P){const p=P[k];
+  p.done=Object.keys(p.days).filter(n=>p.days[n].pass).length;
+  const dueN=Math.max(0,Math.min(tn-1,10));let behind=0;for(let n=1;n<=dueN;n++)if(!(p.days[n]&&p.days[n].pass))behind++;
+  p.behind=behind;
+  p.status=p.days[10]&&p.days[10].pass?['Done','ok']:!p.last?(tn>=1?['Not started','bad']:['Not opened yet','']):behind?[`Behind ${behind} ${behind===1?'day':'days'}`,'bad']:['On track','go'];
+ }
+ return P;
+}
+
+function render(){
+ clearTimeout(timer);
+ if(!ON){M.innerHTML=`<h1>Coach page</h1><div class="card" style="margin-top:16px;max-width:680px"><h2>Not connected yet</h2><p>Progress shows up here once the site has its Supabase settings. Follow SETUP.md: make a free Supabase project, run tribeca.sql, then put the Project URL and publishable key into config.js and upload it.</p><p class="mut">Until then, players' progress stays on their own phones.</p></div>`;return}
+ if(!CODE||(ROWS===null&&!ERR)){
+  if(CODE&&!ERR){load();M.innerHTML='<p class="mut">Loading…</p>';return}
+  M.innerHTML=`<h1>Coach page</h1><div class="card" style="margin-top:16px;max-width:560px"><label for="cd"><h2>Coach code</h2></label><p class="mut">It is in tribeca.sql. This device remembers it.</p>
+   <div class="row"><input class="code" id="cd" autocomplete="off" spellcheck="false" value="${esc(CODE)}"><button class="btn pri" id="op" type="button">Open</button></div>${ERR?`<p class="err" style="margin-top:12px">${esc(ERR)}</p>`:''}</div>`;
+  const go=()=>{CODE=$('#cd').value.trim();try{localStorage.setItem('trb1-coach',CODE)}catch(e){}ROWS=null;load()};
+  $('#op').onclick=go;$('#cd').onkeydown=e=>{if(e.key==='Enter')go()};return;
+ }
+ if(ERR&&ROWS===null){M.innerHTML=`<h1>Coach page</h1><p class="err">${esc(ERR)}</p><div class="row"><button class="btn" id="rt" type="button">Try again</button><button class="btn" id="cc" type="button">Change code</button></div>`;$('#rt').onclick=load;$('#cc').onclick=()=>{CODE='';ERR='';render()};return}
+ if(ROWS.length===0&&CODE){/* a wrong code also returns nothing */}
+ const P=summarize(ROWS),tn=todayN(),list=Object.values(P);
+ const dayTxt=tn<1?`Day 1 starts ${fmtD(dateOf(1))}`:tn>10?`The road ended ${fmtD(dateOf(10))}`:`Today is Day ${tn} of 10 · ${fmtD(new Date())}`;
+ const cnt=f=>list.filter(f).length;
+ M.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Holiday study road</h1><p class="mut" style="margin:0">${dayTxt}. Final test ${fmtD(dateOf(10))}.</p></div>
+  <div class="row"><button class="btn" id="rf" type="button">Refresh</button><button class="btn" id="cc" type="button">Change code</button></div></div>
+  <div class="stats">
+   <div class="stat"><b>${cnt(p=>p.status[0]==='On track'||p.status[0]==='Done')}</b><span>on track or done</span></div>
+   <div class="stat"><b>${cnt(p=>p.behind>0&&p.last)}</b><span>behind</span></div>
+   <div class="stat"><b>${cnt(p=>!p.last)}</b><span>not started</span></div>
+   <div class="stat"><b>${cnt(p=>p.days[10]&&p.days[10].pass)}</b><span>passed the final</span></div>
+   <div class="stat"><b>${cnt(p=>p.xs[5]&&p.xs[5].pass)}</b><span>passed the extra role test</span></div>
+  </div>
+  ${ROWS.length===0?'<div class="card" style="margin-bottom:14px"><p style="margin:0">No progress yet. If players have started, check the coach code: a wrong code shows nothing.</p></div>':''}
+  ${['T1','T2'].map(k=>teamHTML(k,list.filter(p=>p.team===k),tn)).join('')}
+  <div class="legend"><span><i class="dot p">✓</i> passed</span><span><i class="dot f"></i> tried, not passed yet</span><span><i class="dot late"></i> due, not done</span><span><i class="dot"></i> not open yet</span></div>`;
+ $('#rf').onclick=load;$('#cc').onclick=()=>{CODE='';ROWS=null;ERR='';try{localStorage.removeItem('trb1-coach')}catch(e){}render()};
+ $$('.pl [data-k]').forEach(g=>g.onclick=()=>{const k=g.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()});
+ timer=setTimeout(load,60000);
+}
+function teamHTML(k,ps,tn){
+ const t=T.TEAMS[k];
+ const order=T.roster(t);ps.sort((a,b)=>order.indexOf(a.player)-order.indexOf(b.player));
+ return `<section class="card team"><h2>Tribeca ${t.name}</h2>
+ <div class="grid head"><span>Player</span><span>Days 1 to 10</span><span>Final</span><span>Extra role</span><span>Last seen</span><span>Status</span></div>
+ ${ps.map(p=>{const key=p.team+'|'+p.player,role=t.role[p.player];
+  const dots=[...Array(10)].map((_,i)=>{const n=i+1,d=p.days[n];let c='dot';if(d&&d.pass)c+=' p';else if(d)c+=' f';else if(n<tn)c+=' late';else if(n>tn)c+=' fut';return `<i class="${c}" title="Day ${n}${d?`: best ${d.best}/${d.total}, ${d.att} ${d.att===1?'try':'tries'}`:''}">${d&&d.pass?'✓':n}</i>`}).join('');
+  const f=p.days[10],xdone=[1,2,3,4,5].filter(n=>p.xs[n]&&p.xs[n].pass).length;
+  return `<div class="pl"><div class="grid" data-k="${esc(key)}" role="button" tabindex="0" aria-expanded="${OPEN.has(key)}">
+   <span class="nm"><b>${esc(p.player)}</b><small>${t.num[p.player]?'#'+t.num[p.player]+' ':''}${role?T.ROLE[role]:''}${(t.bench||[]).includes(p.player)?' · not in packet lineup':''}</small></span>
+   <span class="dots">${dots}</span>
+   <span class="c-fin">${f?(f.pass?`<b style="color:var(--ok)">${f.best}/${f.total}</b>`:`${f.best}/${f.total} · ${f.att}/3 tries`):'–'}</span>
+   <span class="c-x">${esc(T.ROLE[p.extra]||'–')} · ${xdone}/5${p.xs[5]&&p.xs[5].pass?' ✓':''}</span>
+   <span class="c-seen">${seen(p.last)}</span>
+   <span><span class="chip ${p.status[1]}">${p.status[0]}</span></span></div>
+   ${OPEN.has(key)?detHTML(p):''}</div>`}).join('')}
+ </section>`;
+}
+function detHTML(p){
+ const tr=(lab,d,date)=>`<tr><td>${lab}</td><td>${date||''}</td><td>${d?`${d.best}/${d.total}`:'–'}</td><td>${d?d.att:0}</td><td>${d&&d.pass?'Passed '+seen(d.at):d?'Not yet':''}</td></tr>`;
+ return `<div class="det"><table><thead><tr><th>Step</th><th>Opens</th><th>Best</th><th>Tries</th><th>Result</th></tr></thead><tbody>
+  ${[...Array(10)].map((_,i)=>tr(i===9?'Final test':`Day ${i+1}`,p.days[i+1],fmtD(dateOf(i+1)))).join('')}
+  ${[1,2,3,4,5].map(n=>tr(n===5?'Extra role test':`Extra step ${n}`,p.xs[n],'')).join('')}</tbody></table>
+  <p class="mut" style="font-size:13px;margin:10px 0 0">Extra role: ${esc(T.ROLE[p.extra]||'–')}${p.changed?' (she changed it)':' (random pick)'}. ${p.dev.size>1?`Used on ${p.dev.size} devices.`:''}</p></div>`;
+}
+$('#main').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click()}});
+render();
+</script>
+</body>
+</html>

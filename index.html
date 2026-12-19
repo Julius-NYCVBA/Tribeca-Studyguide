@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tribeca Studyguide</title>
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;
+--canvas:light-dark(#f5f5f7,#000);--surface:light-dark(#fff,#1c1c1e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--fill2:light-dark(rgba(118,118,128,.2),rgba(118,118,128,.34));
+--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--sep:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.55));
+--accent:light-dark(#0071e3,#0a84ff);--ok:light-dark(#1f7a35,#30d158);--bad:light-dark(#c4001a,#ff453a);
+--note:light-dark(#fff3cf,#33290c);--noteink:light-dark(#4d3800,#ffe08a);
+--floor:#ef9d63;--front:#f3ae7c;
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,system-ui,sans-serif;
+--round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 17px/1.47 var(--sans);letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--canvas) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.hin{max-width:1080px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px}
+.brand{font:600 17px var(--display);letter-spacing:-.02em;text-decoration:none;color:inherit;margin-right:auto}
+.me{border:0;background:var(--fill);border-radius:980px;padding:6px 14px;font-weight:600;font-size:15px}
+.me:hover{background:var(--fill2)}
+main{max-width:1080px;margin:0 auto;padding:20px 20px calc(48px + env(safe-area-inset-bottom))}
+h1{font:700 34px/1.12 var(--display);letter-spacing:-.025em;margin:8px 0 6px}
+h2{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+h3{font:600 17px/1.3 var(--sans);margin:0 0 4px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+.sm{font-size:15px}
+.card{background:var(--surface);border-radius:20px;padding:22px}
+.stack>*+*{margin-top:14px}
+.btn{border:0;border-radius:980px;min-height:44px;padding:10px 22px;font-weight:600;background:var(--fill);color:var(--ink)}
+.btn:hover{background:var(--fill2)}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.4;cursor:default;filter:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select.sel{-webkit-appearance:none;appearance:none;border:0;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:12px;min-height:44px;padding:9px 40px 9px 14px;font-weight:600;max-width:100%}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;border-radius:8px;min-height:36px;padding:6px 14px;font-weight:500;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.lbl{font-size:13px;color:var(--mut);margin:18px 0 6px;font-weight:500}
+.lbl:first-child{margin-top:0}
+
+/* the big disclaimer */
+.disc{background:var(--note);color:var(--noteink);border-radius:24px;padding:26px 26px 22px}
+.disc h2{font:800 30px/1.12 var(--display);letter-spacing:-.025em;margin:0 0 10px;color:inherit}
+.disc p{font-size:18px;line-height:1.45;margin:0 0 8px}
+.disc .big{font:800 22px/1.2 var(--display);letter-spacing:-.02em;margin-top:12px}
+.disc.sm2{padding:16px 18px}.disc.sm2 p{font-size:15px;margin:0}
+
+/* home */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:26px 0 14px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.role .k{font-size:13px;color:var(--mut);font-weight:500}
+.role .v{font:600 22px/1.2 var(--display);letter-spacing:-.02em;margin:2px 0 6px}
+.road{list-style:none;margin:0;padding:0}
+.road li{border-top:1px solid var(--sep)}
+.road li:first-child{border-top:0}
+.road button{width:100%;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;border:0;background:none;text-align:left;padding:13px 2px;min-height:60px}
+.road button[disabled]{cursor:default}
+.road .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--round);background:var(--fill);color:var(--mut)}
+.road .done .n{background:var(--ok);color:#fff}
+.road .open .n{background:var(--accent);color:#fff}
+.road .t{font-weight:600;line-height:1.3}
+.road .d{font-size:14px;color:var(--mut)}
+.road .s{font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
+.road .done .s{color:var(--ok);font-weight:600}
+.road .open .s{color:var(--accent);font-weight:600}
+.road [disabled] .t{color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* court + panel layout */
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.cbox{position:sticky;top:64px}
+svg.court{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);border-radius:24px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg.court.tap{cursor:crosshair}
+.cap{font-size:14px;color:var(--mut);margin:8px 4px 0}
+.court .fl{fill:var(--floor)}.court .fz{fill:var(--front)}
+.court .ln{stroke:#fff;stroke-width:5;fill:none}
+.court .zl{stroke:#fff;stroke-opacity:.35;stroke-width:3;stroke-dasharray:10 12}
+.court .net{stroke:light-dark(#1d1d1f,#f5f5f7);stroke-width:9;stroke-linecap:round}
+.court .post{fill:light-dark(#1d1d1f,#f5f5f7)}
+.court .lab{font:500 24px var(--sans);fill:var(--mut);text-anchor:middle}
+.court .zn{font:600 110px var(--round);fill:#fff;fill-opacity:.24;text-anchor:middle;dominant-baseline:central}
+.court .zn.big{fill-opacity:.85;font-size:120px}
+.court .tk{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.court .tk circle.b{stroke:#fff;stroke-width:4}
+.court .tk .rl{font:700 31px var(--round);text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+.court .tk .nm{font:600 33px var(--sans);text-anchor:middle;fill:#1d1d1f;stroke:var(--floor);stroke-width:8px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+.court .tk.out .nm{fill:var(--ink);stroke:var(--canvas)}
+.court .S{fill:#ffcc00}.court .S+.rl{fill:#1d1d1f}
+.court .OPP{fill:#af52de}.court .MB{fill:#2c2c2e}.court .OH{fill:#0a7aff}
+.court .ring{fill:none;stroke:var(--accent);stroke-width:8}
+.court .you .nm{fill:var(--accent);font-weight:700}
+.court .ghost{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:12 10}
+.court .ghost.okg{stroke:#30d158}
+.court .wrong circle.b{opacity:.55}
+.court .pr{stroke-width:4;stroke-dasharray:4 10;stroke-linecap:round}
+.court .pr.fb{stroke:#fff}.court .pr.lr{stroke:#1d1d1f;stroke-opacity:.45}
+.court .pr.bad{stroke:#ff3b30;stroke-dasharray:none;stroke-width:7;stroke-opacity:1}
+.court .tkc{cursor:pointer}
+
+/* lesson + quiz */
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.back{border:0;background:none;color:var(--accent);font-weight:500;padding:8px 0;min-height:44px}
+.prog{height:5px;background:var(--fill);border-radius:3px;overflow:hidden;margin:10px 0 18px}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.timer{height:5px;background:var(--fill);border-radius:3px;overflow:hidden;margin:0 0 14px}
+.timer i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.timer.low i{background:var(--bad)}
+.q{font:600 24px/1.3 var(--display);letter-spacing:-.02em;margin:0 0 16px;max-width:760px}
+.opts{display:grid;gap:10px}
+.opts.g6{grid-template-columns:repeat(3,1fr)}
+.opt{border:0;background:var(--fill);border-radius:14px;min-height:52px;padding:12px 16px;text-align:left;font-weight:500}
+.opt:hover{background:var(--fill2)}
+.g6 .opt{text-align:center;font:600 20px var(--round)}
+.opt.ok{background:var(--ok);color:#fff}
+.opt.no{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding-top:16px;border-top:1px solid var(--sep)}
+.fb b.okt{color:var(--ok)}.fb b.not{color:var(--bad)}
+.tapnote{color:var(--mut);margin:0 0 14px}
+.score{font:700 64px/1 var(--round);letter-spacing:-.02em;margin:6px 0 4px}
+.list{margin:6px 0 0;padding-left:20px}
+.list li{margin:3px 0}
+.chip{display:inline-block;background:var(--fill);border-radius:980px;padding:3px 10px;font-size:14px;font-weight:500}
+.pv{background:var(--ink);color:var(--canvas);text-align:center;font-size:14px;padding:6px 12px}
+.sheet{position:fixed;inset:0;z-index:50;background:var(--canvas);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+.sheet .in{max-width:620px;margin:0 auto}
+.check{display:flex;gap:12px;align-items:flex-start;margin:18px 0;font-weight:500}
+.check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:14px}
+footer button{border:0;background:none;color:var(--accent);padding:6px 0}
+
+@media(max-width:820px){
+ h1{font-size:30px}
+ .split{grid-template-columns:1fr;gap:16px}
+ .cbox{position:static}
+ svg.court{max-height:none}
+ .roles,.two{grid-template-columns:1fr}
+ .disc h2{font-size:26px}
+ .disc{padding:22px 20px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="pv" class="pv" hidden>Preview: every day is open and nothing is saved or sent to the coach.</div>
+<header><div class="hin"><a class="brand" href="#home">Tribeca Studyguide</a><button class="me" id="meBtn" type="button" hidden></button></div></header>
+<main id="main"></main>
+<div id="sheet" class="sheet" hidden></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+const T=window.TRB,CFG=window.TRB_CONFIG||{};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PREVIEW=/preview/i.test(location.search+location.hash);
+const START=CFG.start||'2026-12-19';
+const R6=[1,2,3,4,5,6];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dateOf=n=>{const [y,m,d]=START.split('-').map(Number);return new Date(y,m-1,d+n-1)};
+const fmt=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const todayN=()=>{const [y,m,d]=START.split('-').map(Number);const a=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((n-a)/864e5)+1};
+const need=(n,f)=>Math.ceil(n*f-1e-9);
+let DEV=store.get('trb1-dev',null);if(!DEV){DEV=Math.random().toString(36).slice(2,12);store.set('trb1-dev',DEV)}
+
+/* ---------- who is playing ---------- */
+let ME=store.get('trb1-me',null);
+if(ME&&!(T.TEAMS[ME.team]&&T.TEAMS[ME.team].role[ME.player]))ME=null;
+let S=null;
+const skey=()=>`trb1:${ME.team}|${ME.player}`;
+function loadS(){S=store.get(skey(),null)||{acc:false,extra:T.extraFor(ME.team,ME.player),days:{},xs:{},seen:''};if(!S.days)S.days={};if(!S.xs)S.xs={}}
+const saveS=()=>store.set(skey(),S);
+const team=()=>T.TEAMS[ME.team];
+const ownRole=()=>team().role[ME.player];
+function ctx(kind){const role=kind==='extra'?S.extra:ownRole(),v=T.view(team(),ME.player,role);return {V:v.t,me:ME.player,role,swap:v.swap,bench:v.bench,kind}}
+const swapTxt=C=>!C.swap?'':C.bench?`In these lineups you take ${C.swap}'s spot.`:`You take ${C.swap}'s spot in the lineup, and ${C.swap} takes yours.`;
+const numTxt=(t,p)=>t.num[p]?`, number ${t.num[p]}`:'';
+
+/* ---------- progress to the coach ---------- */
+const ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const hdr=()=>{const h={apikey:CFG.supabaseKey,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.supabaseKey))h.Authorization='Bearer '+CFG.supabaseKey;return h};
+let flushing=false;
+function post(kind,step,score,total,passed){
+ if(PREVIEW||!ME)return;
+ const q=store.get('trb1-q',[]);
+ q.push({team:ME.team,player:ME.player,kind,step:step||0,score:score||0,total:total||0,passed:!!passed,extra:S.extra,device:DEV});
+ store.set('trb1-q',q.slice(-300));flush();
+}
+async function flush(){
+ if(!ON||flushing)return;const q=store.get('trb1-q',[]);if(!q.length)return;flushing=true;
+ try{const r=await fetch(String(CFG.supabaseUrl).replace(/\/+$/,'')+'/rest/v1/tribeca_log',{method:'POST',headers:Object.assign(hdr(),{Prefer:'return=minimal'}),body:JSON.stringify(q)});
+  if(r.ok||r.status===400||r.status===409||r.status===422)store.set('trb1-q',store.get('trb1-q',[]).slice(q.length));
+ }catch(e){}
+ flushing=false;
+}
+addEventListener('online',flush);
+
+/* ---------- words ---------- */
+const sideW=x=>x<3?'on the left':x<6?'in the middle':'on the right';
+const depthW=y=>y<1.7?'right at the net':y<2.6?'a step off the net':y<3.7?'at the 10 ft line':y<5.2?'in the middle of the court':'back in the passing line';
+const zoneW=z=>`zone ${z} (${T.FRONT.includes(z)?'front':'back'} ${z===4||z===5?'left':z===3||z===6?'middle':'right'})`;
+const PARTNER={4:5,3:6,2:1,5:4,6:3,1:2};
+const ROWS={front:[4,3,2],back:[5,6,1]};
+function spotText(C,who,r,m){
+ const V=C.V,you=who===C.me,Y=you?'You':who,z=T.zoneOf(V,who,r),lab=T.label(V,who,r),L=T.lineup(V,r);
+ const v=(a,b)=>you?a:b;
+ if(m==='serve'){
+  if(z===1)return `${Y} ${v('serve','serves')}. Stand behind the end line on the right.`;
+  return `${Y} ${v('are','is')} in ${zoneW(z)}.`;
+ }
+ const s=T.spots(V,r,'recv'),p=s[who],pas=T.passers(V,r);
+ if(pas.includes(who)){
+  const o=pas.slice().sort((a,b)=>s[a][0]-s[b][0]),i=o.indexOf(who);
+  return `${Y} ${v('pass','passes')} ${['on the left','in the middle','on the right'][i]} of the line.`+(V.role[who]==='MB'?' We have no libero, so the back row middle passes.':'');
+ }
+ if(lab==='S')return `${Y} ${v('hide','hides')} ${depthW(p[1])} ${sideW(p[0])}, behind ${L[PARTNER[z]]}. When the serve is hit, ${v('run','she runs')} to the net to set.`;
+ const job=lab==='OPP'?'hit on the right':'hit in the middle';
+ return `${Y} ${v("don't",'does not')} pass. ${v('Stand','She stands')} ${depthW(p[1])} ${sideW(p[0])} and ${v('get','gets')} ready to ${job}.`;
+}
+function rotFacts(C,r,m){
+ const V=C.V,L=T.lineup(V,r),st=T.setterIn(V,r),pas=T.passers(V,r),s=T.spots(V,r,'recv');
+ const Y=n=>n===C.me?'You':n,y=n=>n===C.me?'you':n;
+ if(m==='serve')return `${Y(L[1])} ${L[1]===C.me?'serve':'serves'}. ${Y(st)} ${st===C.me?'are':'is'} the setter in the back row.`;
+ const o=pas.slice().sort((a,b)=>s[a][0]-s[b][0]);
+ return `${T.FORM[T.pat(r)]}. Passers, left to right: ${o.map(y).join(', ')}. ${Y(st)} ${st===C.me?'set':'sets'}.`;
+}
+const FORMDESC={
+ 1:'Our two front row players who are not passing stand together at the net on the left. Three passers make a line, and the setter hides just behind the passer on the right.',
+ 2:'The setter, the opposite and the middle make a small triangle at the net on the right. Three passers make a line behind them.',
+ 3:'The middle stands at the net on the left with the setter tucked in behind her. The opposite waits on the right at the 10 ft line. Three passers make a line.'
+};
+const youName=n=>n===ME.player?'you':n;
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+
+/* ---------- the court ---------- */
+const SC=100;
+function courtSVG(o){
+ /* o: {C, r, m, mode:'all'|'others'|'none'|'zones'|'pos', pos, hide:[names], placed:{who,xy,ok}, ghost:{xy,ok}, pairs, badPairs, tapNames} */
+ const C=o.C,V=C.V,r=o.r||1,m=o.m||'serve';
+ let h=`<rect x="-100" y="-175" width="1100" height="175" fill="var(--fill)" fill-opacity=".6"/>
+ <text class="lab" x="450" y="-70">their side</text>
+ <rect class="fl" x="0" y="0" width="900" height="900"/><rect class="fz" x="0" y="0" width="900" height="300"/>
+ <line class="zl" x1="300" y1="0" x2="300" y2="900"/><line class="zl" x1="600" y1="0" x2="600" y2="900"/>
+ <rect class="ln" x="0" y="0" width="900" height="900"/><line class="ln" x1="0" y1="300" x2="900" y2="300"/>
+ <line class="net" x1="-50" y1="0" x2="950" y2="0"/><circle class="post" cx="-50" cy="0" r="13"/><circle class="post" cx="950" cy="0" r="13"/>
+ <text class="lab" x="450" y="1085">end line</text>`;
+ if(o.mode==='zones'||o.zones!==false)for(const z of R6){const b=T.ZONE_BOX[z];h+=`<text class="zn${o.mode==='zones'?' big':''}" x="${(b[0]+b[1])/2*SC}" y="${(b[2]+b[3])/2*SC}">${z}</text>`}
+ const L=T.lineup(V,r),pos=o.pos||T.spots(V,r,m),hide=new Set(o.hide||[]);
+ if(o.mode==='zones'||o.mode==='none')for(const n of T.players(V))hide.add(n);
+ if(o.mode==='others')hide.add(C.me);
+ if(o.pairs&&o.mode!=='zones'&&o.mode!=='none'){const bz={};for(const z in L)bz[z]=pos[L[z]];const bad=new Set((o.badPairs||[]).map(p=>p.join('-')));
+  for(const [a,b,k] of [[4,5,'fb'],[3,6,'fb'],[2,1,'fb'],[4,3,'lr'],[3,2,'lr'],[5,6,'lr'],[6,1,'lr']]){if(m==='serve'&&(a===1||b===1))continue;
+   const A=bz[a],B=bz[b];h+=`<line class="pr ${k}${bad.has(a+'-'+b+'-'+k)?' bad':''}" x1="${A[0]*SC}" y1="${A[1]*SC}" x2="${B[0]*SC}" y2="${B[1]*SC}"/>`}}
+ for(const z of [4,3,2,5,6,1]){const n=L[z];if(hide.has(n))continue;h+=token(C,V,n,r,pos[n],o)}
+ if(o.ghost)h+=`<circle class="ghost${o.ghost.ok?' okg':''}" cx="${o.ghost.xy[0]*SC}" cy="${o.ghost.xy[1]*SC}" r="70"/>`;
+ if(o.placed)h+=token(C,V,o.placed.who,r,o.placed.xy,o,o.placed.ok===false?'wrong':'');
+ return wrap(h,o);
+}
+function token(C,V,n,r,xy,o,extra){
+ const lab=T.label(V,n,r),me=n===C.me;
+ return `<g class="tk${me?' you':''}${xy[1]>9?' out':''}${extra?' '+extra:''}${o.tapNames?' tkc':''}" data-n="${esc(n)}" transform="translate(${(xy[0]*SC).toFixed(1)},${(xy[1]*SC).toFixed(1)})">${me?'<circle class="ring" r="63"/>':''}<circle class="b ${lab}" r="50"/><text class="rl">${lab}</text><text class="nm" y="92">${me?'You':esc(n)}</text></g>`;
+}
+const wrap=(h,o)=>`<svg class="court${o.tap?' tap':''}" viewBox="-100 -175 1100 1300" role="img" aria-label="${esc(o.label||'Court')}">${h}</svg>`;
+function svgPoint(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x/SC,q.y/SC]}
+
+/* ---------- questions ---------- */
+const PAIRS=[[4,5,'fb'],[3,6,'fb'],[2,1,'fb'],[4,3,'lr'],[3,2,'lr'],[5,6,'lr'],[6,1,'lr']];
+function others(C){return T.players(C.V).filter(p=>p!==C.me)}
+function opts(a,pool,n){return shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,(n||4)-1)])}
+function explainOverlap(L,bad){return bad.map(([a,b,k])=>`${L[a]} (zone ${a}) has to be ${k==='fb'?'closer to the net than':'to the left of'} ${L[b]} (zone ${b})`).join('. ')+'.'}
+const Q={
+ zone(C,r){const z=T.zoneOf(C.V,C.me,r);return {kind:'mc',grid:true,q:`Rotation ${r}: which zone are you in?`,opts:R6.map(String),a:String(z),court:{r,mode:'zones'},why:`In Rotation ${r} you are in ${zoneW(z)}.`}},
+ who(C,r,z){const L=T.lineup(C.V,r),a=L[z];return {kind:'mc',q:`Rotation ${r}, we serve: who is in zone ${z}?`,opts:opts(a,T.players(C.V)).map(youName),a:youName(a),why:`In Rotation ${r}, ${youName(a)} ${a===C.me?'are':'is'} in ${zoneW(z)}.`}},
+ server(C,r){const a=T.lineup(C.V,r)[1];return {kind:'mc',q:`Who serves in Rotation ${r}?`,opts:opts(a,T.players(C.V)).map(youName),a:youName(a),why:`The player in zone 1 serves. In Rotation ${r} that is ${youName(a)}.`}},
+ next(C){const o=T.serveOrder(C.V),i=Math.floor(Math.random()*6),p=o[i],a=o[(i+1)%6];return {kind:'mc',q:`Who serves right after ${youName(p)==='you'?'you':p}?`,opts:opts(a,T.players(C.V).filter(x=>x!==p)).map(youName),a:youName(a),why:`Serving order: ${o.map((x,j)=>`${j+1}. ${youName(x)}`).join(', ')}.`}},
+ row(C,r){const f=T.isFront(C.V,C.me,r);return {kind:'mc',q:`Rotation ${r}: are you in the front row or the back row?`,opts:['Front row','Back row'],a:f?'Front row':'Back row',why:`In Rotation ${r} you are in ${zoneW(T.zoneOf(C.V,C.me,r))}.`}},
+ job(C,r){const V=C.V,lab=T.label(V,C.me,r),pas=T.passers(V,r);
+  if(pas.includes(C.me)){const s=T.spots(V,r,'recv'),o=pas.slice().sort((a,b)=>s[a][0]-s[b][0]),a=['On the left','In the middle','On the right'][o.indexOf(C.me)];
+   return {kind:'mc',q:`Rotation ${r}, they serve: where do you pass in the line?`,opts:['On the left','In the middle','On the right','I do not pass'],a,why:spotText(C,C.me,r,'recv')}}
+  if(V.role[C.me]==='S')return {kind:'mc',q:`Rotation ${r}: do you set or hit on the right?`,opts:['I set (S)','I hit on the right (OPP)'],a:lab==='S'?'I set (S)':'I hit on the right (OPP)',why:lab==='S'?`You are in the back row in Rotation ${r}, so you set.`:`You are in the front row in Rotation ${r}, so ${T.setterIn(V,r)} sets and you hit on the right.`};
+  return {kind:'mc',q:`Rotation ${r}, they serve: do you pass?`,opts:['Yes, in the line','No, I get ready to hit'],a:'No, I get ready to hit',why:spotText(C,C.me,r,'recv')}},
+ nextZone(C,r){const z=T.zoneOf(C.V,C.me,r),n=r%6+1,a=T.zoneOf(C.V,C.me,n);return {kind:'mc',grid:true,q:`Rotation ${r}: you are in zone ${z}. We win the serve back and rotate. Which zone are you in now?`,opts:R6.map(String),a:String(a),why:`Everyone moves one zone clockwise. Zone ${z} goes to zone ${a}, and that is Rotation ${n}.`}},
+ setter(C,r){const a=T.setterIn(C.V,r),pair=T.players(C.V).filter(p=>C.V.role[p]==='S');return {kind:'mc',q:`Who sets in Rotation ${r}?`,opts:shuffle([...pair,...shuffle(T.players(C.V).filter(p=>!pair.includes(p))).slice(0,2)]).map(youName),a:youName(a),why:`${youName(a)==='you'?'You are':a+' is'} the setter in the back row in Rotation ${r}. ${youName(pair.find(p=>p!==a))==='you'?'You hit':pair.find(p=>p!==a)+' hits'} on the right.`}},
+ form(C,r){const a=T.FORM[T.pat(r)];return {kind:'mc',q:`What do we call our serve receive in Rotation ${r}?`,opts:shuffle(Object.values(T.FORM)),a,why:`Rotations ${T.pat(r)} and ${T.pat(r)+3} are ${a}.`}},
+ passers(C,r){const V=C.V,pas=T.passers(V,r),non=T.players(V).filter(p=>!pas.includes(p)),a=rnd(non);
+  return {kind:'mc',q:`Rotation ${r}, they serve: who does NOT pass?`,opts:shuffle([a,...pas]).map(youName),a:youName(a),why:`The passers in Rotation ${r} are ${pas.map(youName).join(', ')}: both outsides and the back row middle.`}},
+ nb(C,r){const V=C.V,z=T.zoneOf(V,C.me,r),L=T.lineup(V,r),row=T.FRONT.includes(z)?ROWS.front:ROWS.back,i=row.indexOf(z),c=[];
+  c.push(T.FRONT.includes(z)?{q:'closer to the net than',a:L[PARTNER[z]]}:{q:'farther from the net than',a:L[PARTNER[z]]});
+  if(i<2)c.push({q:'to the left of',a:L[row[i+1]]});if(i>0)c.push({q:'to the right of',a:L[row[i-1]]});
+  const k=rnd(c);return {kind:'mc',q:`Rotation ${r}, when the server hits the ball: you have to stay ${k.q} which teammate?`,opts:opts(k.a,others(C)),a:k.a,why:`You are in zone ${z}. ${c.map(x=>`Stay ${x.q} ${x.a}`).join('. ')}.`}},
+ legal(C,r,m){const V=C.V,L=T.lineup(V,r),pos=T.spots(V,r,m),bz={};for(const z in L)bz[z]=pos[L[z]];
+  let bad=[];
+  if(Math.random()<.55){const pool=PAIRS.filter(([a,b])=>!(m==='serve'&&(a===1||b===1)));
+   for(let t=0;t<8&&!bad.length;t++){const [a,b,k]=rnd(pool),A=bz[a],B=bz[b].slice();
+    if(k==='fb'){B[1]=Math.max(.4,A[1]-.6);if(Math.abs(B[0]-A[0])<.9)B[0]+=B[0]<4.5?.9:-.9}else{B[0]=Math.max(.4,A[0]-.6);if(Math.abs(B[1]-A[1])<.9)B[1]+=.9}
+    const nz=Object.assign({},bz,{[b]:B}),o=T.overlaps(nz,m);if(o.length){bad=o;pos[L[b]]=B}}}
+  return {kind:'mc',q:`Rotation ${r}, ${m==='recv'?'they serve':'we serve'}: legal or overlap?`,opts:['Legal','Overlap'],a:bad.length?'Overlap':'Legal',court:{r,m,mode:'pos',pos,pairs:false},after:{pairs:true,badPairs:bad},
+   why:bad.length?'Overlap. '+explainOverlap(L,bad):'Legal. Every front row player is closer to the net than the one behind her, and each row is in order left to right.'}},
+ placeMe(C,r,m){return {kind:'place',who:C.me,r,m,q:`Rotation ${r}, ${m==='recv'?'they serve':'we serve'}: tap where you stand.`,mode:m==='serve'?'none':'others'}},
+ placeMate(C,r,n){return {kind:'place',who:n,r,m:'recv',q:`Rotation ${r}, they serve: tap where ${n} stands.`,mode:'pos'}}
+};
+function judge(C,q,xy){
+ const V=C.V,r=q.r,m=q.m,z=T.zoneOf(V,q.who,r),tgt=T.spots(V,r,m)[q.who];
+ if(m==='serve'){
+  if(z===1)return xy[1]>=9.0&&xy[0]>=-.4&&xy[0]<=9.4;
+  const b=T.ZONE_BOX[z];return xy[0]>=b[0]&&xy[0]<=b[1]&&xy[1]>=b[2]&&xy[1]<=b[3];
+ }
+ const d=Math.hypot(xy[0]-tgt[0],xy[1]-tgt[1]);if(d>1.25)return false;
+ const L=T.lineup(V,r),s=T.spots(V,r,m),bz={};for(const zz in L)bz[zz]=L[zz]===q.who?xy:s[L[zz]];
+ return !T.overlaps(bz,m).length;
+}
+function placeWhy(C,q,ok,xy){
+ const V=C.V,r=q.r,m=q.m,z=T.zoneOf(V,q.who,r),C2=Object.assign({},C);
+ let t=spotText(C2,q.who,r,m);
+ if(!ok&&m==='recv'&&xy){const L=T.lineup(V,r),s=T.spots(V,r,m),bz={};for(const zz in L)bz[zz]=L[zz]===q.who?xy:s[L[zz]];const o=T.overlaps(bz,m);if(o.length)t+=' Where you tapped is an overlap: '+explainOverlap(L,o)}
+ return t;
+}
+
+/* ---------- the road ---------- */
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const DAYS=[null,
+ {t:'Your team and the zones',quiz:C=>{const z=T.zoneOf(C.V,C.me,1);return [Q.zone(C,1),...pick(R6.filter(x=>x!==z),3).map(x=>Q.who(C,1,x)),...pick(R6,2).map(r=>Q.server(C,r)),Q.next(C),Q.next(C),Q.row(C,1),Q.job(C,1)]}},
+ {t:'When we serve: rotations 1 to 3',quiz:C=>shuffle([1,2,3,1,2,3].map(r=>Q.placeMe(C,r,'serve')).concat(pick([1,2,3],2).map(r=>Q.zone(C,r)),[Q.server(C,rnd([1,2,3])),Q.row(C,rnd([1,2,3]))]))},
+ {t:'When we serve: rotations 4 to 6',quiz:C=>shuffle([4,5,6,4,5,6].map(r=>Q.placeMe(C,r,'serve')).concat(pick(R6,3).map(r=>Q.nextZone(C,r)),pick([4,5,6],2).map(r=>Q.zone(C,r)),[Q.row(C,rnd([4,5,6]))]))},
+ {t:'The overlap rule',quiz:C=>shuffle(pick(R6,4).map(r=>Q.nb(C,r)).concat(pick(R6,4).map(r=>Q.legal(C,r,'serve')),pick(R6,4).map(r=>Q.legal(C,r,'recv'))))},
+ {t:'One & Switch (rotations 1 and 4)',pat:1},
+ {t:'Double Triangle (rotations 2 and 5)',pat:2},
+ {t:'Street Corner (rotations 3 and 6)',pat:3},
+ {t:'All six, against the clock',time:20,quiz:C=>shuffle(R6.concat(R6).map(r=>Q.placeMe(C,r,'recv')))},
+ {t:'Know your teammates',quiz:C=>shuffle(pick(R6,4).map(r=>Q.placeMate(C,r,rnd(others(C))))).concat(shuffle(pick(R6,2).map(r=>Q.setter(C,r)).concat(pick(R6,2).map(r=>Q.passers(C,r)),pick([1,2,3],2).map(r=>Q.form(C,r)),pick(R6,2).map(r=>Q.legal(C,r,'recv')))))},
+ {t:'Final test',time:25,pass:.875,tries:3,quiz:C=>shuffle(R6.map(r=>Q.placeMe(C,r,'serve')).concat(R6.map(r=>Q.placeMe(C,r,'recv')),pick(R6,2).map(r=>Q.setter(C,r)),pick(R6,3).map(r=>Q.legal(C,r,rnd(['serve','recv']))),pick(R6,2).map(r=>Q.nb(C,r)),pick([1,2,3],2).map(r=>Q.form(C,r)),[Q.server(C,rnd(R6)),Q.nextZone(C,rnd(R6)),Q.placeMate(C,rnd(R6),rnd(others(C)))]))}
+];
+for(const n of [5,6,7]){const d=DAYS[n],p=d.pat,rs=[p,p+3];d.quiz=C=>shuffle([Q.placeMe(C,rs[0],'recv'),Q.placeMe(C,rs[0],'recv'),Q.placeMe(C,rs[1],'recv'),Q.placeMe(C,rs[1],'recv'),Q.form(C,rnd(rs)),Q.passers(C,rs[0]),Q.passers(C,rs[1]),Q.setter(C,rs[0]),Q.setter(C,rs[1]),Q.legal(C,rnd(rs),'recv'),Q.job(C,rnd(rs))])}
+const XS=[null,
+ {t:'Your extra role when we serve',quiz:C=>shuffle(R6.map(r=>Q.placeMe(C,r,'serve')).concat(pick(R6,2).map(r=>Q.zone(C,r)),pick(R6,2).map(r=>Q.row(C,r))))},
+ {t:'Serve receive: rotations 1 to 3',quiz:C=>shuffle([1,2,3,1,2,3].map(r=>Q.placeMe(C,r,'recv')).concat(pick([1,2,3],2).map(r=>Q.job(C,r)),[Q.legal(C,rnd([1,2,3]),'recv')]))},
+ {t:'Serve receive: rotations 4 to 6',quiz:C=>shuffle([4,5,6,4,5,6].map(r=>Q.placeMe(C,r,'recv')).concat(pick([4,5,6],2).map(r=>Q.job(C,r)),[Q.legal(C,rnd([4,5,6]),'recv')]))},
+ {t:'Mixed practice',quiz:C=>shuffle(pick(R6,6).map(r=>Q.placeMe(C,r,rnd(['serve','recv']))).concat(pick(R6,2).map(r=>Q.nb(C,r)),pick(R6,2).map(r=>Q.legal(C,r,'recv'))))},
+ {t:'Extra role test',time:25,pass:.875,tries:3,quiz:C=>shuffle(pick(R6,4).map(r=>Q.placeMe(C,r,'serve')).concat(R6.map(r=>Q.placeMe(C,r,'recv')),pick(R6,2).map(r=>Q.nb(C,r)),pick(R6,2).map(r=>Q.legal(C,r,'recv')),[Q.setter(C,rnd(R6)),Q.nextZone(C,rnd(R6))]))}
+];
+
+/* ---------- study guides ---------- */
+function cardsFor(kind,n,C){
+ const V=C.V,me=C.me,t=team(),o=T.serveOrder(V),c=[];
+ const rotCard=(r,m,extra)=>({h:`Rotation ${r}`,court:{r,m,mode:'all'},text:`<p>${spotText(C,me,r,m)}</p><p class="mut">${rotFacts(C,r,m)}</p>${extra||''}`});
+ const path=R6.map(r=>`Rotation ${r}: zone ${T.zoneOf(V,me,r)}`).join('<br>');
+ if(kind==='extra'){
+  const intro={h:`Your extra role: ${T.ROLE[C.role]}`,court:{r:1,m:'serve',mode:'all'},text:`<p>For this road you play ${T.ROLE_LONG[C.role]}. ${T.JOB[C.role]}</p><p>${swapTxt(C)}</p><p class="mut">This is practice only. It is not a new position for the season.</p>`};
+  if(n===1)return [intro,...R6.map(r=>rotCard(r,'serve'))];
+  if(n===2)return [1,2,3].map(r=>rotCard(r,'recv'));
+  if(n===3)return [4,5,6].map(r=>rotCard(r,'recv'));
+  if(n===4)return [{h:'Mixed practice',court:{r:1,m:'recv',mode:'all'},text:`<p>Both moments, any rotation, plus the overlap rule. Your path through the rotations:</p><p>${path}</p>`}];
+  return [{h:'Extra role test',court:null,text:`<p>16 questions, 25 seconds each. You need 14 right. You get 3 tries.</p>`}];
+ }
+ if(n===1)return [
+  {h:'Your team',court:{r:1,m:'serve',mode:'all'},text:`<p>You are ${esc(me)}${numTxt(t,me)}, on Tribeca ${t.name}. You play ${T.ROLE_LONG[C.role]}. ${T.JOB[C.role]}${C.bench?' '+swapTxt(C):''}</p><p>We play a 6-2. ${cap(o.filter(p=>V.role[p]==='S').map(youName).join(' and '))} share the setting: whoever is in the back row sets (S), and whoever is in the front row hits on the right (OPP). ${cap(o.filter(p=>V.role[p]==='MB').map(youName).join(' and '))} are the middles. ${cap(o.filter(p=>V.role[p]==='OH').map(youName).join(' and '))} are the outsides.</p><p>We have no libero, so the middle in the back row passes.</p>`},
+  {h:'The zones',court:{r:1,mode:'zones'},text:`<p>Zones 4, 3 and 2 are the front row, at the net. Zones 5, 6 and 1 are the back row.</p><p>Zone 1 is back right. The player in zone 1 serves.</p>`},
+  {h:'Serving order',court:{r:1,m:'serve',mode:'all'},text:`<ol class="list">${o.map(p=>`<li>${p===me?'<b>You</b>':esc(p)}${t.num[p]?` (${t.num[p]})`:''}</li>`).join('')}</ol><p style="margin-top:10px">Every time we win the serve back, everyone moves one zone clockwise and the next player serves.</p>`},
+  rotCard(1,'serve')];
+ if(n===2)return [{h:'When we serve',court:{r:1,mode:'zones'},text:'<p>When we serve, everyone starts in her zone and the player in zone 1 serves from behind the end line. Today: where you stand in rotations 1, 2 and 3.</p>'},rotCard(1,'serve'),rotCard(2,'serve'),rotCard(3,'serve')];
+ if(n===3)return [rotCard(4,'serve'),rotCard(5,'serve'),rotCard(6,'serve'),{h:'Rotating',court:{r:1,mode:'zones'},text:`<p>Each time we win the serve back, everyone moves one zone clockwise: 2 to 1, 1 to 6, 6 to 5, 5 to 4, 4 to 3, 3 to 2. After Rotation 6 comes Rotation 1 again.</p><p>Your path:<br>${path}</p>`}];
+ if(n===4){const z=T.zoneOf(V,me,1),L=T.lineup(V,1),row=T.FRONT.includes(z)?ROWS.front:ROWS.back,i=row.indexOf(z),pp=[];
+  pp.push(T.FRONT.includes(z)?`closer to the net than ${L[PARTNER[z]]}`:`farther from the net than ${L[PARTNER[z]]}`);if(i<2)pp.push(`to the left of ${L[row[i+1]]}`);if(i>0)pp.push(`to the right of ${L[row[i-1]]}`);
+  return [
+  {h:'Front and back',court:{r:1,m:'serve',mode:'all',pairs:true},text:'<p>When the server hits the ball, each front row player has to be closer to the net than the back row player behind her: zone 4 in front of 5, 3 in front of 6, 2 in front of 1. The white lines show these pairs.</p>'},
+  {h:'Left and right',court:{r:1,m:'serve',mode:'all',pairs:true},text:'<p>In each row, players stay in order: 4 left of 3, 3 left of 2, and 5 left of 6, 6 left of 1. The dark lines show these.</p><p>Break either rule and the ref calls an overlap. The other team gets the point.</p>'},
+  {h:'Only at the serve',court:{r:1,m:'recv',mode:'all',pairs:true},text:'<p>The rule only counts until the server hits the ball. After that you can go anywhere. That is why the setter can hide and then run to the net.</p>'},
+  {h:'Your partners in Rotation 1',court:{r:1,m:'recv',mode:'all',pairs:true},text:`<p>You are in zone ${z}. Stay ${pp.join(', and ')}.</p>`}];}
+ if(n>=5&&n<=7){const p=n-4;return [{h:T.FORM[p],court:{r:p,m:'recv',mode:'all'},text:`<p>${FORMDESC[p]}</p><p class="mut">We use it in rotations ${p} and ${p+3}.</p>`},rotCard(p,'recv'),rotCard(p+3,'recv')]}
+ if(n===8)return [{h:'All six, against the clock',court:null,text:'<p>12 spots, 20 seconds each. Tap where you stand when they serve. You need 10 right.</p><p class="mut">Look through all six first.</p>'},...R6.map(r=>rotCard(r,'recv'))];
+ if(n===9)return [
+  {h:'Who passes',court:{r:1,m:'recv',mode:'all'},text:`<p>Both outsides and the back row middle pass. The setters never pass.</p><p>${R6.map(r=>{const s=T.spots(V,r,'recv');return `Rotation ${r}: ${T.passers(V,r).sort((a,b)=>s[a][0]-s[b][0]).map(youName).join(', ')}`}).join('<br>')}</p>`},
+  {h:'Who sets',court:{r:4,m:'recv',mode:'all'},text:`<p>The setter in the back row sets.</p><p>${R6.map(r=>`Rotation ${r}: ${youName(T.setterIn(V,r))}`).join('<br>')}</p>`},
+  ...[1,2,3].map(r=>rotCard(r,'recv'))];
+ return [{h:'Final test',court:null,text:`<p>24 questions, 25 seconds each, from all ten days: where you stand when we serve and when they serve, the overlap rule, who sets and your teammates' spots.</p><p>You need 21 right. You get 3 tries. Coach sees your best score.</p>`}];
+}
+
+/* ---------- unlocking ---------- */
+const rec=(kind,n)=>(kind==='extra'?S.xs:S.days)[n]||null;
+const passed=(kind,n)=>!!(rec(kind,n)&&rec(kind,n).pass);
+function dayState(n){
+ if(passed('day',n))return 'done';
+ if(PREVIEW)return 'open';
+ if(todayN()<n)return 'date';
+ if(n>1&&!passed('day',n-1))return 'prev';
+ return 'open';
+}
+function xState(n){
+ if(passed('extra',n))return 'done';
+ if(PREVIEW)return 'open';
+ if(!passed('day',3))return 'gate';
+ if(n>1&&!passed('extra',n-1))return 'prev';
+ return 'open';
+}
+const spec=(kind,n)=>(kind==='extra'?XS:DAYS)[n];
+const triesLeft=(kind,n)=>{const s=spec(kind,n),r=rec(kind,n);return s.tries?s.tries-((r&&r.att)||0):Infinity};
+
+/* ---------- screens ---------- */
+const M=$('#main');
+function go(h){if(location.hash!=='#'+h)location.hash=h;else route()}
+addEventListener('hashchange',route);
+function route(){
+ stopTimer();
+ if(!ME){pickScreen();return}
+ if(!S.acc){disclaimerSheet(true);return}
+ $('#meBtn').hidden=false;$('#meBtn').textContent=ME.player;
+ const h=location.hash.replace(/^#/,'').replace(/[?&]?preview/i,'');
+ let m;
+ if((m=h.match(/^(day|extra)\/(\d+)$/))){const kind=m[1]==='day'?'day':'extra',n=+m[2];if(spec(kind,n)&&(kind==='day'?dayState(n):xState(n))!=='date'&&(kind==='day'?dayState(n):xState(n))!=='prev'&&(kind==='day'?dayState(n):xState(n))!=='gate'){lesson(kind,n);scrollTo(0,0);return}}
+ if(h==='court'){explore();scrollTo(0,0);return}
+ home();
+}
+
+function pickScreen(){
+ $('#meBtn').hidden=true;
+ const opt=k=>`<optgroup label="Tribeca ${T.TEAMS[k].name}">${T.roster(T.TEAMS[k]).slice().sort().map(p=>`<option value="${k}|${p}">${p}</option>`).join('')}</optgroup>`;
+ M.innerHTML=`<div style="max-width:620px;margin:0 auto" class="stack">
+  <h1>Tribeca Studyguide</h1><p class="mut">Ten days to know every rotation, before the first tournament.</p>
+  ${DISC}
+  <div class="card"><label class="lbl" for="who">Who are you?</label>
+   <select class="sel" id="who" style="width:100%"><option value="">Pick your name</option>${opt('T1')}${opt('T2')}</select>
+   <div class="row" style="margin-top:16px"><button class="btn pri" id="go" type="button" disabled>Continue</button></div></div></div>`;
+ $('#who').onchange=e=>{$('#go').disabled=!e.target.value};
+ $('#go').onclick=()=>{const [t,p]=$('#who').value.split('|');ME={team:t,player:p};store.set('trb1-me',ME);loadS();go('home');route()};
+}
+const DISC=`<section class="disc" aria-label="Please read"><h2>These are not your positions for this season.</h2>
+ <p>And not for life. Every role on this site is practice, so you understand the whole game: where everyone stands, who passes, who sets and why.</p>
+ <p>Your coaches pick the real lineup in the gym. A role here does not mean you will play it.</p>
+ <p class="big">The more you know, the better.</p></section>`;
+function disclaimerSheet(first){
+ const sh=$('#sheet');sh.hidden=false;
+ sh.innerHTML=`<div class="in stack"><p class="mut" style="margin:0">Hi ${esc(ME.player)}</p>${DISC}
+  <label class="check"><input type="checkbox" id="accb"> I understand: these are not my set positions. They are here to help me learn the game.</label>
+  <div class="row"><button class="btn pri" id="acc" type="button" disabled>Let's go</button>${first?'<button class="btn" id="notme" type="button">I am not '+esc(ME.player)+'</button>':''}</div></div>`;
+ $('#accb').onchange=e=>{$('#acc').disabled=!e.target.checked};
+ $('#acc').onclick=()=>{S.acc=true;saveS();sh.hidden=true;sh.innerHTML='';post('open');S.seen=ymd(new Date());saveS();route()};
+ const nm=$('#notme');if(nm)nm.onclick=()=>{sh.hidden=true;switchPlayer()};
+}
+function switchPlayer(){ME=null;S=null;store.set('trb1-me',null);location.hash='';route()}
+$('#meBtn').onclick=()=>{if(confirm(`Switch player? ${ME.player}'s progress stays saved on this device.`))switchPlayer()};
+
+function home(){
+ const t=team(),own=ownRole(),tn=todayN();
+ const stTxt=(kind,n,st)=>{const r=rec(kind,n),s=spec(kind,n);
+  if(st==='done')return `Done · ${r.best}/${r.total}`;
+  if(st==='date')return 'Opens '+fmt(dateOf(n));
+  if(st==='prev')return kind==='day'?`After Day ${n-1}`:'After step '+(n-1);
+  if(st==='gate')return 'After Day 3';
+  if(s.tries&&triesLeft(kind,n)<=0)return 'No tries left';
+  if(r&&r.att)return `Best ${r.best}/${r.total} · try again`;
+  return kind==='day'&&n===tn?'Today':'Open';};
+ const row=(kind,n)=>{const st=kind==='day'?dayState(n):xState(n),s=spec(kind,n),lock=st==='date'||st==='prev'||st==='gate';
+  const cls=st==='done'?'done':lock?'':'open';
+  return `<li><button type="button" class="${cls}" data-go="${kind}/${n}" ${lock?'disabled':''}><span class="n">${st==='done'?'✓':kind==='day'?n:'X'+n}</span><span><span class="t">${esc(s.t)}</span><br><span class="d">${kind==='day'?fmt(dateOf(n)):'Extra role'}</span></span><span class="s">${stTxt(kind,n,st)}</span></button></li>`};
+ const doneDays=[...Array(10)].filter((_,i)=>passed('day',i+1)).length;
+ const status=tn<1?`Starts ${fmt(dateOf(1))}. Final test ${fmt(dateOf(10))}.`:tn>10?`The study road ended ${fmt(dateOf(10))}.`:`Day ${tn} of 10. Final test ${fmt(dateOf(10))}.`;
+ const roleOpts=['S','MB','OH'].filter(x=>x!==own).map(x=>`<option value="${x}" ${S.extra===x?'selected':''}>${T.ROLE[x]}</option>`).join('');
+ M.innerHTML=`${DISC}
+ <div class="hello"><div><h1>Hi ${esc(ME.player)}</h1><p class="mut" style="margin:0">${status} ${doneDays} of 10 days done.</p></div>
+  <button class="btn pri" type="button" data-go="court">See the court</button></div>
+ <div class="roles">
+  <div class="card role"><div class="k">Your role</div><div class="v">${T.ROLE[own]}</div><p class="mut sm" style="margin:0">${T.JOB[own]} Tribeca ${t.name}${numTxt(t,ME.player)}.${ctx('own').bench?' '+swapTxt(ctx('own')):''}</p></div>
+  <div class="card role"><label class="k" for="xr">Your extra role</label><div class="row" style="margin:6px 0 6px"><select class="sel" id="xr">${roleOpts}</select></div><p class="mut sm" style="margin:0">Picked at random. You can change it. Practice only, not a new position.</p></div>
+ </div>
+ <div class="two" style="margin-top:14px">
+  <section class="card"><h2>Study road</h2><p class="mut sm">One day opens each day. Pass a day to open the next one.</p><ul class="road">${[1,2,3,4,5,6,7,8,9,10].map(n=>row('day',n)).join('')}</ul></section>
+  <section class="card"><h2>Extra role: ${T.ROLE[S.extra]}</h2><p class="mut sm">Opens after Day 3. Five steps, in order.</p><ul class="road">${[1,2,3,4,5].map(n=>row('extra',n)).join('')}</ul></section>
+ </div>`;
+ $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ $('#xr').onchange=e=>{const v=e.target.value,has=Object.keys(S.xs).length;
+  if(has&&!confirm(`Switch your extra role to ${T.ROLE[v]}? Your extra role steps start over.`)){e.target.value=S.extra;return}
+  S.extra=v;S.xs={};saveS();post('role');home()};
+ if(S.seen!==ymd(new Date())){S.seen=ymd(new Date());saveS();post('open')}
+}
+
+/* ---------- court explorer ---------- */
+let EX={kind:'own',r:1,m:'recv',sel:null};
+function explore(){
+ const C=ctx(EX.kind==='extra'?'extra':'own'),own=ownRole();
+ M.innerHTML=`<div class="top"><button class="back" type="button" data-go="home">‹ Back</button></div>
+ <div class="split"><div class="cbox"><div id="cv"></div><p class="cap">Tap any player to see her spot.</p></div>
+ <div class="card"><label class="lbl" for="exk">Show me as</label>
+  <select class="sel" id="exk"><option value="own">${T.ROLE[own]} (your role)</option><option value="extra">${T.ROLE[S.extra]} (extra role)</option></select>
+  <div class="lbl">Rotation</div><div class="seg" id="exr">${R6.map(r=>`<button type="button" data-r="${r}" aria-pressed="${EX.r===r}">${r}</button>`).join('')}</div>
+  <div class="lbl">Moment</div><div class="seg" id="exm"><button type="button" data-m="serve" aria-pressed="${EX.m==='serve'}">We serve</button><button type="button" data-m="recv" aria-pressed="${EX.m==='recv'}">They serve</button></div>
+  <div id="exi" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--sep)"></div></div></div>`;
+ $('#exk').value=EX.kind;
+ const draw=()=>{const C=ctx(EX.kind==='extra'?'extra':'own');
+  $('#cv').innerHTML=courtSVG({C,r:EX.r,m:EX.m,mode:'all',tapNames:true,label:`Rotation ${EX.r}`});
+  const who=EX.sel||C.me,lab=T.label(C.V,who,EX.r);
+  $('#exi').innerHTML=`<h3>Rotation ${EX.r}, ${EX.m==='recv'?'they serve':'we serve'}</h3><p class="mut sm">${rotFacts(C,EX.r,EX.m)}</p>
+   <h3 style="margin-top:14px">${who===C.me?'You':esc(who)} · ${lab}</h3><p>${spotText(C,who,EX.r,EX.m)}</p>
+   ${C.swap?`<p class="mut sm">${esc(swapTxt(C))}</p>`:''}`;
+  $$('#cv .tk').forEach(g=>g.onclick=()=>{EX.sel=g.dataset.n===EX.sel?null:g.dataset.n;draw()});
+ };
+ $('#exk').onchange=e=>{EX.kind=e.target.value;EX.sel=null;draw()};
+ $$('#exr button').forEach(b=>b.onclick=()=>{EX.r=+b.dataset.r;$$('#exr button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ $$('#exm button').forEach(b=>b.onclick=()=>{EX.m=b.dataset.m;$$('#exm button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ draw();
+}
+
+/* ---------- lessons ---------- */
+function lesson(kind,n){
+ const C=ctx(kind==='extra'?'extra':'own'),cards=cardsFor(kind,n,C),s=spec(kind,n);let i=0;
+ const title=kind==='day'?`Day ${n}: ${s.t}`:`Extra role step ${n}: ${s.t}`;
+ const draw=()=>{const c=cards[i],last=i===cards.length-1,r=rec(kind,n),left=triesLeft(kind,n);
+  M.innerHTML=`<div class="top"><button class="back" type="button" data-go="home">‹ Road</button></div>
+  <h1>${esc(title)}</h1><div class="prog"><i style="width:${(i+1)/cards.length*100}%"></i></div>
+  <div class="${c.court?'split':''}">${c.court?`<div class="cbox">${courtSVG(Object.assign({C},c.court))}</div>`:''}
+  <div class="card"><h2>${esc(c.h)}</h2>${c.text}
+   <div class="row" style="margin-top:18px">${i>0?'<button class="btn" id="lb" type="button">Back</button>':''}
+   ${last?(left>0?`<button class="btn pri" id="ln" type="button">${r&&r.att?'Take the check again':'Start the check'}</button>`:'<span class="mut">No tries left. Talk to your coach.</span>'):'<button class="btn pri" id="ln" type="button">Next</button>'}</div>
+   ${last&&r&&r.att?`<p class="mut sm" style="margin-top:12px">Best so far: ${r.best}/${r.total}${s.tries?` · ${left} ${left===1?'try':'tries'} left`:''}</p>`:''}</div></div>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const lb=$('#lb');if(lb)lb.onclick=()=>{i--;draw();scrollTo(0,0)};
+  const ln=$('#ln');if(ln)ln.onclick=()=>{if(last)quiz(kind,n);else{i++;draw();scrollTo(0,0)}};
+ };
+ draw();
+}
+
+/* ---------- checks and tests ---------- */
+let TM=null;
+function stopTimer(){if(TM){clearInterval(TM);TM=null}}
+function quiz(kind,n){
+ const C=ctx(kind==='extra'?'extra':'own'),s=spec(kind,n),list=s.quiz(C),total=list.length,goal=need(total,s.pass||.8);
+ let i=0,score=0;
+ const title=kind==='day'?(n===10?'Final test':`Day ${n} check`):(n===5?'Extra role test':`Extra step ${n} check`);
+ const show=()=>{
+  stopTimer();const q=list[i];let tapped=null,doneQ=false;if(PREVIEW)window.__cur={q,C};
+  const courtOpt=q.kind==='place'?{r:q.r,m:q.m,mode:q.mode==='pos'?'all':q.mode,hide:q.mode==='pos'?[q.who]:[],tap:true,label:'Tap the court'}:q.court?Object.assign({},q.court):null;
+  M.innerHTML=`<div class="top"><button class="back" type="button" id="quit">‹ Stop</button><span class="mut sm" style="margin-left:auto">${esc(title)} · ${i+1} of ${total}</span></div>
+  ${s.time?'<div class="timer" id="tmr"><i style="width:100%"></i></div>':`<div class="prog"><i style="width:${i/total*100}%"></i></div>`}
+  <p class="q">${esc(q.q)}</p>
+  <div class="${courtOpt?'split':''}">${courtOpt?'<div class="cbox" id="qc"></div>':''}
+  <div class="card">
+   ${q.kind==='mc'?`<div class="opts${q.grid?' g6':''}">${q.opts.map(o=>`<button class="opt" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:
+    `<p class="tapnote" id="tn">Tap the court, then check.</p><div class="row"><button class="btn pri" id="chk" type="button" disabled>Check</button></div>`}
+   <div id="fb"></div></div></div>`;
+  const drawCourt=extra=>{if(!courtOpt)return;$('#qc').innerHTML=courtSVG(Object.assign({C},courtOpt,extra||{}));
+   if(q.kind==='place'&&!doneQ){const svg=$('#qc svg');svg.addEventListener('click',e=>{if(doneQ)return;tapped=svgPoint(svg,e);drawCourt({placed:{who:q.who,xy:tapped}});$('#chk').disabled=false;$('#tn').textContent='Tap again to move, or check.'})}};
+  drawCourt();
+  const finish=(ok,why,timeout)=>{doneQ=true;stopTimer();if(ok)score++;
+   $('#fb').innerHTML=`<div class="fb"><p><b class="${ok?'okt':'not'}">${ok?'Right.':timeout?'Out of time.':'Not quite.'}</b> ${esc(why)}</p><div class="row"><button class="btn pri" id="nx" type="button">${i<total-1?'Next':'See my score'}</button></div></div>`;
+   $('#nx').onclick=()=>{i++;if(i<total){show();scrollTo(0,0)}else end()};$('#nx').focus({preventScroll:true});
+  };
+  if(q.kind==='mc'){$$('.opt').forEach(b=>b.onclick=()=>{if(doneQ)return;const ok=b.dataset.o===q.a;
+    $$('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+    if(q.after)drawCourt(q.after);finish(ok,q.why)})}
+  else{$('#chk').onclick=()=>{if(doneQ||!tapped)return;const ok=judge(C,q,tapped),tgt=T.spots(C.V,q.r,q.m)[q.who];
+    $('#chk').disabled=true;drawCourt({placed:{who:q.who,xy:tapped,ok},ghost:{xy:tgt,ok}});finish(ok,placeWhy(C,q,ok,tapped))}}
+  $('#quit').onclick=()=>{if(confirm('Stop now? This try will not count.')){stopTimer();go(`${kind}/${n}`);route()}};
+  if(s.time){const t0=Date.now(),lim=s.time*1000;TM=setInterval(()=>{const left=Math.max(0,lim-(Date.now()-t0)),bar=$('#tmr');if(!bar){stopTimer();return}
+   bar.firstElementChild.style.width=(left/lim*100)+'%';bar.classList.toggle('low',left<5000);
+   if(left<=0&&!doneQ){if(q.kind==='mc'){$$('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===q.a)x.classList.add('ok')});if(q.after)drawCourt(q.after);finish(false,q.why,true)}
+    else{const tgt=T.spots(C.V,q.r,q.m)[q.who],ok=tapped?judge(C,q,tapped):false;$('#chk').disabled=true;drawCourt({placed:tapped?{who:q.who,xy:tapped,ok}:null,ghost:{xy:tgt,ok}});finish(ok,placeWhy(C,q,ok,tapped),!tapped)}}},100)}
+ };
+ const end=()=>{
+  stopTimer();const ok=score>=goal,bag=kind==='extra'?S.xs:S.days,r=bag[n]||{best:0,total,att:0,pass:false};
+  r.att=(r.att||0)+1;if(score>=r.best||!r.total){r.best=score;r.total=total}if(ok&&!r.pass){r.pass=true;r.at=Date.now()}bag[n]=r;saveS();
+  post(kind==='day'?(n===10?'final':'day'):(n===5?'xfinal':'extra'),n,score,total,ok);
+  const left=triesLeft(kind,n);
+  M.innerHTML=`<div style="max-width:620px;margin:20px auto 0" class="card stack"><p class="mut" style="margin:0">${esc(title)}</p>
+   <div class="score">${score} / ${total}</div>
+   <p><b class="${ok?'okt':'not'}" style="color:var(${ok?'--ok':'--bad'})">${ok?'Passed.':'Not passed yet.'}</b> ${ok?(kind==='day'&&n<10?`Day ${n+1} opens ${todayN()>=n+1||PREVIEW?'now':fmt(dateOf(n+1))}.`:'Nice work.'):`You need ${goal}. ${left>0?(isFinite(left)?`${left} ${left===1?'try':'tries'} left. `:'')+'Read the guide again and retry.':'No tries left. Talk to your coach.'}`}</p>
+   <div class="row">${!ok&&left>0?'<button class="btn pri" id="again" type="button">Try again</button>':''}<button class="btn${ok?' pri':''}" type="button" data-go="home">Back to the road</button></div></div>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const a=$('#again');if(a)a.onclick=()=>quiz(kind,n);
+ };
+ show();scrollTo(0,0);
+}
+
+/* ---------- start ---------- */
+if(PREVIEW)$('#pv').hidden=false;
+if(ME)loadS();
+route();flush();
+
+</script>
+</body>
+</html>
