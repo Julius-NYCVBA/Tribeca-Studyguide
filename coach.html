@@ -76,7 +76,7 @@ input.code{border:0;background:var(--fill);border-radius:12px;min-height:44px;pa
 </style>
 </head>
 <body>
-<header><div class="hin"><span class="brand">Tribeca Studyguide · Coach</span><a href="index.html?preview">Preview as a player</a></div></header>
+<header><div class="hin"><span class="brand">Tribeca Studyguide · Coach</span><a href="index.html">Player site</a><a href="index.html?preview">Preview</a></div></header>
 <main id="main"></main>
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -107,7 +107,7 @@ async function load(){
 
 function summarize(rows){
  const P={};
- for(const k of ['T1','T2'])for(const p of T.roster(T.TEAMS[k]))P[k+'|'+p]={team:k,player:p,last:null,extra:T.extraFor(k,p),days:{},xs:{},dev:new Set(),changed:false};
+ for(const k of ['T1','T2'])for(const p of T.roster(T.TEAMS[k]))P[k+'|'+p]={team:k,player:p,last:null,extra:T.extraFor(k,p),days:{},xs:{},dev:new Set(),changed:false,test:(T.TEAMS[k].test||[]).includes(p)};
  for(const r of rows||[]){
   const key=r.team+'|'+r.player;if(!P[key])P[key]={team:r.team,player:r.player,last:null,extra:r.extra,days:{},xs:{},dev:new Set(),changed:false,unknown:true};
   const p=P[key];p.last=r.created_at;if(r.extra){if(r.extra!==p.extra&&r.kind==='role')p.changed=true;p.extra=r.extra}if(r.device)p.dev.add(r.device);
@@ -138,7 +138,7 @@ function render(){
  }
  if(ERR&&ROWS===null){M.innerHTML=`<h1>Coach page</h1><p class="err">${esc(ERR)}</p><div class="row"><button class="btn" id="rt" type="button">Try again</button><button class="btn" id="cc" type="button">Change code</button></div>`;$('#rt').onclick=load;$('#cc').onclick=()=>{CODE='';ERR='';render()};return}
  if(ROWS.length===0&&CODE){/* a wrong code also returns nothing */}
- const P=summarize(ROWS),tn=todayN(),list=Object.values(P);
+ const P=summarize(ROWS),tn=todayN(),all=Object.values(P),list=all.filter(p=>!p.test);
  const dayTxt=tn<1?`Day 1 starts ${fmtD(dateOf(1))}`:tn>10?`The road ended ${fmtD(dateOf(10))}`:`Today is Day ${tn} of 10 · ${fmtD(new Date())}`;
  const cnt=f=>list.filter(f).length;
  M.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Holiday study road</h1><p class="mut" style="margin:0">${dayTxt}. Final test ${fmtD(dateOf(10))}.</p></div>
@@ -151,7 +151,7 @@ function render(){
    <div class="stat"><b>${cnt(p=>p.xs[5]&&p.xs[5].pass)}</b><span>passed the extra role test</span></div>
   </div>
   ${ROWS.length===0?'<div class="card" style="margin-bottom:14px"><p style="margin:0">No progress yet. If players have started, check the coach code: a wrong code shows nothing.</p></div>':''}
-  ${['T1','T2'].map(k=>teamHTML(k,list.filter(p=>p.team===k),tn)).join('')}
+  ${['T1','T2'].map(k=>teamHTML(k,all.filter(p=>p.team===k),tn)).join('')}
   <div class="legend"><span><i class="dot p">✓</i> passed</span><span><i class="dot f"></i> tried, not passed yet</span><span><i class="dot late"></i> due, not done</span><span><i class="dot"></i> not open yet</span></div>`;
  $('#rf').onclick=load;$('#cc').onclick=()=>{CODE='';ROWS=null;ERR='';try{localStorage.removeItem('trb1-coach')}catch(e){}render()};
  $$('.pl [data-k]').forEach(g=>g.onclick=()=>{const k=g.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()});
@@ -166,7 +166,7 @@ function teamHTML(k,ps,tn){
   const dots=[...Array(10)].map((_,i)=>{const n=i+1,d=p.days[n];let c='dot';if(d&&d.pass)c+=' p';else if(d)c+=' f';else if(n<tn)c+=' late';else if(n>tn)c+=' fut';return `<i class="${c}" title="Day ${n}${d?`: best ${d.best}/${d.total}, ${d.att} ${d.att===1?'try':'tries'}`:''}">${d&&d.pass?'✓':n}</i>`}).join('');
   const f=p.days[10],xdone=[1,2,3,4,5].filter(n=>p.xs[n]&&p.xs[n].pass).length;
   return `<div class="pl"><div class="grid" data-k="${esc(key)}" role="button" tabindex="0" aria-expanded="${OPEN.has(key)}">
-   <span class="nm"><b>${esc(p.player)}</b><small>${t.num[p.player]?'#'+t.num[p.player]+' ':''}${role?T.ROLE[role]:''}${(t.bench||[]).includes(p.player)?' · not in packet lineup':''}</small></span>
+   <span class="nm"><b>${esc(p.player)}</b><small>${t.num[p.player]?'#'+t.num[p.player]+' ':''}${role?T.ROLE[role]:''}${p.test?' · test player, not counted':(t.bench||[]).includes(p.player)?' · not in packet lineup':''}</small></span>
    <span class="dots">${dots}</span>
    <span class="c-fin">${f?(f.pass?`<b style="color:var(--ok)">${f.best}/${f.total}</b>`:`${f.best}/${f.total} · ${f.att}/3 tries`):'–'}</span>
    <span class="c-x">${esc(T.ROLE[p.extra]||'–')} · ${xdone}/5${p.xs[5]&&p.xs[5].pass?' ✓':''}</span>

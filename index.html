@@ -29,6 +29,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--canva
 .hin{max-width:1080px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px}
 .brand{font:600 17px var(--display);letter-spacing:-.02em;text-decoration:none;color:inherit;margin-right:auto}
 .me{border:0;background:var(--fill);border-radius:980px;padding:6px 14px;font-weight:600;font-size:15px}
+.ctab{color:var(--accent);text-decoration:none;font-size:15px;font-weight:500;padding:8px 4px;min-height:44px;display:inline-flex;align-items:center}
+.ctab:hover{text-decoration:underline}
 .me:hover{background:var(--fill2)}
 main{max-width:1080px;margin:0 auto;padding:20px 20px calc(48px + env(safe-area-inset-bottom))}
 h1{font:700 34px/1.12 var(--display);letter-spacing:-.025em;margin:8px 0 6px}
@@ -157,7 +159,7 @@ footer button{border:0;background:none;color:var(--accent);padding:6px 0}
 </head>
 <body>
 <div id="pv" class="pv" hidden>Preview: every day is open and nothing is saved or sent to the coach.</div>
-<header><div class="hin"><a class="brand" href="#home">Tribeca Studyguide</a><button class="me" id="meBtn" type="button" hidden></button></div></header>
+<header><div class="hin"><a class="brand" href="#home">Tribeca Studyguide</a><a class="ctab" href="coach.html">Coach</a><button class="me" id="meBtn" type="button" hidden></button></div></header>
 <main id="main"></main>
 <div id="sheet" class="sheet" hidden></div>
 
@@ -190,6 +192,7 @@ function loadS(){S=store.get(skey(),null)||{acc:false,extra:T.extraFor(ME.team,M
 const saveS=()=>store.set(skey(),S);
 const team=()=>T.TEAMS[ME.team];
 const ownRole=()=>team().role[ME.player];
+const isTester=()=>!!(ME&&(team().test||[]).includes(ME.player));
 function ctx(kind){const role=kind==='extra'?S.extra:ownRole(),v=T.view(team(),ME.player,role);return {V:v.t,me:ME.player,role,swap:v.swap,bench:v.bench,kind}}
 const swapTxt=C=>!C.swap?'':C.bench?`In these lineups you take ${C.swap}'s spot.`:`You take ${C.swap}'s spot in the lineup, and ${C.swap} takes yours.`;
 const numTxt=(t,p)=>t.num[p]?`, number ${t.num[p]}`:'';
@@ -398,14 +401,14 @@ const rec=(kind,n)=>(kind==='extra'?S.xs:S.days)[n]||null;
 const passed=(kind,n)=>!!(rec(kind,n)&&rec(kind,n).pass);
 function dayState(n){
  if(passed('day',n))return 'done';
- if(PREVIEW)return 'open';
+ if(PREVIEW||isTester())return 'open';
  if(todayN()<n)return 'date';
  if(n>1&&!passed('day',n-1))return 'prev';
  return 'open';
 }
 function xState(n){
  if(passed('extra',n))return 'done';
- if(PREVIEW)return 'open';
+ if(PREVIEW||isTester())return 'open';
  if(!passed('day',3))return 'gate';
  if(n>1&&!passed('extra',n-1))return 'prev';
  return 'open';
@@ -431,7 +434,7 @@ function route(){
 
 function pickScreen(){
  $('#meBtn').hidden=true;
- const opt=k=>`<optgroup label="Tribeca ${T.TEAMS[k].name}">${T.roster(T.TEAMS[k]).slice().sort().map(p=>`<option value="${k}|${p}">${p}</option>`).join('')}</optgroup>`;
+ const opt=k=>`<optgroup label="Tribeca ${T.TEAMS[k].name}">${T.roster(T.TEAMS[k]).slice().sort().map(p=>`<option value="${k}|${p}">${p}${(T.TEAMS[k].test||[]).includes(p)?' (coach test)':''}</option>`).join('')}</optgroup>`;
  M.innerHTML=`<div style="max-width:620px;margin:0 auto" class="stack">
   <h1>Tribeca Studyguide</h1><p class="mut">Ten days to know every rotation, before the first tournament.</p>
   ${DISC}
@@ -473,7 +476,7 @@ function home(){
  const doneDays=[...Array(10)].filter((_,i)=>passed('day',i+1)).length;
  const status=tn<1?`Starts ${fmt(dateOf(1))}. Final test ${fmt(dateOf(10))}.`:tn>10?`The study road ended ${fmt(dateOf(10))}.`:`Day ${tn} of 10. Final test ${fmt(dateOf(10))}.`;
  const roleOpts=['S','MB','OH'].filter(x=>x!==own).map(x=>`<option value="${x}" ${S.extra===x?'selected':''}>${T.ROLE[x]}</option>`).join('');
- M.innerHTML=`${DISC}
+ M.innerHTML=`${isTester()?`<div class="card" style="margin-bottom:14px"><h2>Test player</h2><p class="mut sm">Every day and every extra step is open. Your results go to the coach page like a real player's, marked as a test. Resetting clears this device only; results already sent stay on the coach page.</p><div class="row"><button class="btn" id="treset" type="button">Reset Test progress</button></div></div>`:''}${DISC}
  <div class="hello"><div><h1>Hi ${esc(ME.player)}</h1><p class="mut" style="margin:0">${status} ${doneDays} of 10 days done.</p></div>
   <button class="btn pri" type="button" data-go="court">See the court</button></div>
  <div class="roles">
@@ -485,6 +488,7 @@ function home(){
   <section class="card"><h2>Extra role: ${T.ROLE[S.extra]}</h2><p class="mut sm">Opens after Day 3. Five steps, in order.</p><ul class="road">${[1,2,3,4,5].map(n=>row('extra',n)).join('')}</ul></section>
  </div>`;
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const tr=$('#treset');if(tr)tr.onclick=()=>{if(confirm('Reset all Test progress on this device?')){S={acc:true,extra:T.extraFor(ME.team,ME.player),days:{},xs:{},seen:S.seen};saveS();home()}};
  $('#xr').onchange=e=>{const v=e.target.value,has=Object.keys(S.xs).length;
   if(has&&!confirm(`Switch your extra role to ${T.ROLE[v]}? Your extra role steps start over.`)){e.target.value=S.extra;return}
   S.extra=v;S.xs={};saveS();post('role');home()};

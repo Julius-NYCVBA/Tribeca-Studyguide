@@ -6,9 +6,10 @@
     T1: {
       name: 'Team 1',
       r1: { 4: 'Elizabeth', 3: 'Arden', 2: 'Kate', 5: 'Kaiya', 6: 'Carolina', 1: 'Isla' },
-      role: { Isla: 'S', Elizabeth: 'S', Arden: 'MB', Carolina: 'MB', Kate: 'OH', Kaiya: 'OH', Josie: 'OH' },
+      role: { Isla: 'S', Elizabeth: 'S', Arden: 'MB', Carolina: 'MB', Kate: 'OH', Kaiya: 'OH', Josie: 'OH', Test: 'S' },
       num: { Isla: 19, Kate: 9, Arden: 12, Elizabeth: 31, Kaiya: 16, Carolina: 13 },
-      bench: ['Josie'] /* not in the packet lineup: she studies from an outside's spot */
+      bench: ['Josie', 'Test'], /* not in the packet lineup: they study from a teammate's spot */
+      test: ['Test'] /* coach's test player: every day open, results still go to the coach page */
     },
     T2: {
       name: 'Team 2',
